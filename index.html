@@ -152,10 +152,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
  <div id="power"><div class="t"><span>弱</span><span id="pwV">勢い —</span><span>強</span></div><div class="g"><i></i><s id="lastMk" hidden></s></div></div>
  <div id="hint">画面を押さえ、前（上）へすっと押し出しながら離すと投げる｜押し出す向きで狙う</div>
  <div id="banner"></div>
+ <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <style>
 #result{position:fixed;left:50%;top:78px;transform:translate(-50%,-8px) scale(.96);min-width:min(320px,90vw);text-align:center;padding:12px 26px 10px;background:radial-gradient(ellipse at top,#2a1d12,#150f0b);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 6px rgba(212,173,85,.12);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:15}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);max-width:min(560px,92vw);background:rgba(21,15,11,.94);color:#f3ead8;border:1px solid var(--gold);padding:12px 18px;font-size:14px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 #result.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
 .share{display:inline-flex;align-items:center;gap:6px;margin:6px auto 2px;border:1px solid var(--gold);background:rgba(0,0,0,.35);color:#f3ead8;padding:6px 16px;min-height:36px;font:700 14px var(--goth);border-radius:999px;cursor:pointer}
 .share:hover{background:rgba(212,173,85,.2)}
@@ -1900,13 +1903,73 @@ function launchFan(speed, yaw, elev, jitter=true){
 // ---------- 𝕏 で共有 ----------
 const SITE_URL = 'https://gamesakusei-asobi.github.io/tosenkyo/';
 let shareText = '';
-function openShare(text){
+let shareCard = null;   // what the picture says: {who, name, kana, pts, rank, desc} or {who, name, pts, desc}
+function openIntent(text){
   const u = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE_URL) + '&hashtags=' + encodeURIComponent('投扇興,ブラウザゲーム');
   window.open(u, '_blank', 'noopener');
 }
-$('#rShare').addEventListener('click', e => { e.stopPropagation(); openShare(shareText); e.currentTarget.blur(); });
+// the picture: the 3D view as it is now + a 銘 plate. Everything runs synchronously so the click still counts as
+// the user's own action for the share sheet, the clipboard and the new window.
+function makeShareImage(card){
+  const W = 1200, H = 675, SW = 780, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  renderer.render(scene, camera);                                  // read the frame right after drawing it
+  // left: the scene as it is now, centre-cropped
+  const src = renderer.domElement, sw = src.width, sh = src.height, k = Math.max(SW/sw, H/sh);
+  g.save(); g.beginPath(); g.rect(0,0,SW,H); g.clip(); g.drawImage(src, (SW - sw*k)/2, (H - sh*k)/2, sw*k, sh*k); g.restore();
+  // right: the 銘 plate
+  const M = '"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif', Gt = '"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif';
+  const px = SW, pw = W - SW, cx = px + pw/2;
+  const gr = g.createRadialGradient(cx, 0, 40, cx, H*0.4, H); gr.addColorStop(0, '#2a1d12'); gr.addColorStop(1, '#120d09'); g.fillStyle = gr; g.fillRect(px, 0, pw, H);
+  g.fillStyle = '#c8281e'; g.fillRect(px, 0, 6, H);
+  g.strokeStyle = 'rgba(212,173,85,.55)'; g.lineWidth = 1.5; g.strokeRect(px+26.5, 26.5, pw-53, H-53);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f3ead8'; g.font = `800 40px ${M}`; g.fillText('投 扇 興', cx, 92);
+  g.fillStyle = '#d4ad55'; g.font = `700 16px ${Gt}`; g.fillText('物理エンジンで遊ぶブラウザゲーム', cx, 122);
+  g.strokeStyle = 'rgba(212,173,85,.5)'; g.beginPath(); g.moveTo(cx-120, 146); g.lineTo(cx+120, 146); g.stroke();
+  g.fillStyle = '#d4ad55'; g.font = `700 20px ${Gt}`; g.fillText(card.who, cx, 190);
+  let y = 230;
+  if(card.kana){ g.fillStyle = '#e6dac2'; g.font = `600 20px ${M}`; g.fillText(card.kana.split('').join(' '), cx, y); y += 10; }
+  const fs = card.name.length > 8 ? 44 : (card.name.length > 5 ? 58 : 76);
+  g.fillStyle = '#f3ead8'; g.font = `800 ${fs}px ${M}`; g.fillText(card.name, cx, y + fs*0.95); y += fs*0.95 + 58;
+  if(card.pts){ g.fillStyle = card.neg ? '#ff8a7a' : '#f1cf7a'; const big = !card.desc && card.pts.length > 6; g.font = `800 ${big ? 26 : 40}px ${M}`;
+    if(card.rank){ const w = g.measureText(card.pts).width, x0 = cx - (w + 56)/2; g.textAlign = 'left'; g.fillText(card.pts, x0, y);
+      const rx = x0 + w + 34, ry = y - 13; g.fillStyle = {matsu:'#1f4d36', take:'#5e8a3a', ume:'#c2416a'}[card.rank]; g.beginPath(); g.arc(rx, ry, 21, 0, Math.PI*2); g.fill();
+      g.fillStyle = '#fff'; g.font = `800 24px ${M}`; g.textAlign = 'center'; g.fillText(RANKS[card.rank].k, rx, ry + 9); }
+    else g.fillText(card.pts, cx, y);
+    y += 44; }
+  if(card.desc){ g.fillStyle = '#e6dac2'; g.font = `500 18px ${Gt}`; const lines = []; let line = '';
+    for(const ch of card.desc){ if(g.measureText(line+ch).width > pw-110){ lines.push(line); line = ch; } else line += ch; } if(line) lines.push(line);
+    lines.slice(0,4).forEach((l,i) => g.fillText(l, cx, y + i*28)); }
+  g.fillStyle = 'rgba(230,218,194,.75)'; g.font = `500 14px ${Gt}`; g.fillText(SITE_URL.replace('https://',''), cx, H - 48);
+  const url = c.toDataURL('image/png'), bin = atob(url.split(',')[1]), u8 = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], {type:'image/png'});
+}
+let toastT = 0;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 7000); }
+function shareWithImage(text, card){
+  let blob = null; try{ blob = card ? makeShareImage(card) : null; }catch(err){ blob = null; }
+  const full = `${text}\n${SITE_URL}\n#投扇興 #ブラウザゲーム`;
+  if(blob){
+    const file = new File([blob], 'tosenkyo.png', {type:'image/png'});
+    // phones (and some desktop browsers): the system share sheet posts the picture straight into the X app
+    const touch = matchMedia('(pointer:coarse)').matches;
+    if(touch && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], text:full}).catch(err => { if(err && err.name !== 'AbortError') openIntent(text); });
+      return;
+    }
+    // computers: put the picture on the clipboard, then open the X post page to paste it into
+    let copied = false;
+    try{ if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).catch(() => saveImage(blob)); copied = true; } }catch(err){}
+    if(!copied) saveImage(blob);
+    toast(copied ? '写真をコピーしました。開いたXの投稿画面で貼り付け（⌘V／Ctrl+V）すると写真付きで投稿できます。' : '写真を保存しました。開いたXの投稿画面で写真を添付してください。');
+  }
+  openIntent(text);
+}
+function saveImage(blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tosenkyo.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('#rShare').addEventListener('click', e => { e.stopPropagation(); shareWithImage(shareText, shareCard); e.currentTarget.blur(); });
 $('#rShare').addEventListener('pointerdown', e => e.stopPropagation());
-$('#oShare').addEventListener('click', () => openShare(shareText));
+$('#oShare').addEventListener('click', () => shareWithImage(shareText, shareCard));
 function finishThrow(){
   const r = P.judge(st); const who = turn;
   (who==='c' ? scores.c : scores.p).push(r);
@@ -1921,6 +1984,7 @@ function finishThrow(){
   pe.className = 'p' + (T<0?' neg':(T===0?' zero':''));
   // share only the player's own scoring throws
   $('#rShare').hidden = who==='c' || r.key==='tenarai';
+  shareCard = {who: mode==='cpu' ? 'CPU対戦' : (mode==='practice' ? '稽古' : `一人遊び 第${kanji(scores.p.length)}投`), name:r.name, kana:r.kana, pts:(T>0?'+':'')+T+'点', neg:T<0, rank:rankOf(r.key), desc:r.desc};
   shareText = `投扇興で銘「${r.name}」（${r.kana}）が出ました！ ${T>0?'+':''}${T}点・${RANKS[rankOf(r.key)].label}` + (firsts.includes(r.key) ? '・初達成' : '') + `\n${r.desc}`;
   $('#result').classList.add('on');
   if(r.total >= 30) SFX.hyoshigi(3); else if(r.total >= 10) SFX.hyoshigi(2); else if(r.total < 0) SFX.low(); else if(r.total>0) SFX.hyoshigi(1);
@@ -1963,8 +2027,10 @@ function gameOver(){
   $('#overList').innerHTML = (mode==='cpu' ? interleave() : scores.p.map(r=>({...r,who:'p'}))).map(r => `<span>${r.who==='c'?'CPU ':''}${r.name}${r.penalty?'・コツリ':''} ${r.total>0?'+':''}${r.total}</span>`).join('');
   { const pl = scores.p.filter(r => r.total > 0).sort((a,b) => b.total - a.total)[0];
     const top = pl ? `\n最高の銘は「${pl.name}」${pl.total}点` : '';
-    if(mode==='solo') shareText = `投扇興 ひとり遊び ${scores.p.length}投で合計${P1}点！` + top;
-    else { const C = sum(scores.c); shareText = `投扇興で${CPUS[diff].full}と対戦して${P1>C?'勝ちました':(P1<C?'負けました':'引き分けました')}！ ${P1}対${C}` + top; }
+    if(mode==='solo'){ shareText = `投扇興 ひとり遊び ${scores.p.length}投で合計${P1}点！` + top;
+      shareCard = {who:`一人遊び ${scores.p.length}投`, name:`合計 ${P1}点`, pts: pl ? `最高「${pl.name}」${pl.total}点` : '', desc:''}; }
+    else { const C = sum(scores.c), res = P1>C?'勝ち':(P1<C?'負け':'引き分け'); shareText = `投扇興で${CPUS[diff].full}と対戦して${P1>C?'勝ちました':(P1<C?'負けました':'引き分けました')}！ ${P1}対${C}` + top;
+      shareCard = {who:`CPU対戦　${CPUS[diff].full}`, name:`${res}　${P1}対${C}`, pts: pl ? `最高「${pl.name}」${pl.total}点` : '', desc:''}; }
     $('#oShare').hidden = mode==='practice'; }
   $('#over').classList.add('on'); SFX.hyoshigi(2);
 }
