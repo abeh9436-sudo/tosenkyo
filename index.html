@@ -108,6 +108,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
 #angle b{font:700 18px var(--mincho)}
 #zone{font:700 12px/1.3 var(--mincho);text-align:center;color:var(--gold2)}#zone span{font:500 11px var(--goth);color:#cbbfa6}
 #angle small{font-size:11px;color:#cbbfa6}
+#angTg{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:inherit;padding:4px 6px;min-height:32px;cursor:pointer}
+#angTg i{font-style:normal;font-size:12px;color:var(--gold2);transition:transform .2s}
+#angle.min{padding:6px 8px;gap:2px}
+#angle.min input,#angle.min #zone,#angle.min .hk{display:none}
+#angle.min #angTg i{transform:rotate(180deg)}
 #power{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,80vw);opacity:0;transition:opacity .2s;pointer-events:none}
 #power.on{opacity:1}
 #power .t{display:flex;justify-content:space-between;font-size:12px;color:#e6dac2;margin-bottom:4px}
@@ -143,7 +148,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
   <button class="ib tg" id="tgSlow" aria-pressed="false">スロー</button>
   <div id="readout" class="plate"></div>
  </div>
- <div id="angle" class="plate"><small>投げ角</small><input id="elev" type="range" min="0" max="34" step="1" value="6" aria-label="投げ角"><b id="elevV">6°</b><div id="zone"></div><small>ホイール/↑↓</small></div>
+ <div id="angle" class="plate"><button id="angTg" aria-expanded="true" aria-controls="angle" title="投げ角のバーを畳む／開く"><small>投げ角</small><i aria-hidden="true">▾</i></button><input id="elev" type="range" min="0" max="34" step="1" value="6" aria-label="投げ角"><b id="elevV">6°</b><div id="zone"></div><small class="hk">ホイール/↑↓</small></div>
  <div id="power"><div class="t"><span>弱</span><span id="pwV">勢い —</span><span>強</span></div><div class="g"><i></i><s id="lastMk" hidden></s></div></div>
  <div id="hint">画面を押さえ、前（上）へすっと押し出しながら離すと投げる｜押し出す向きで狙う</div>
  <div id="banner"></div>
@@ -151,7 +156,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
 
 <style>
 #result{position:fixed;left:50%;top:78px;transform:translate(-50%,-8px) scale(.96);min-width:min(320px,90vw);text-align:center;padding:12px 26px 10px;background:radial-gradient(ellipse at top,#2a1d12,#150f0b);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 6px rgba(212,173,85,.12);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:15}
-#result.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#result.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
+.share{display:inline-flex;align-items:center;gap:6px;margin:6px auto 2px;border:1px solid var(--gold);background:rgba(0,0,0,.35);color:#f3ead8;padding:6px 16px;min-height:36px;font:700 14px var(--goth);border-radius:999px;cursor:pointer}
+.share:hover{background:rgba(212,173,85,.2)}
+.share[hidden]{display:none!important}
+#over .share{background:var(--sumi);border-color:var(--sumi);min-height:44px;padding:10px 20px;font-size:15px;margin:0}
 #result .who{font-size:13px;color:var(--gold);letter-spacing:.2em}
 #result ruby{font:800 clamp(40px,6vw,56px)/1.15 var(--mincho);letter-spacing:.1em}
 #result rt{font:600 14px var(--mincho);letter-spacing:.3em;color:#e6dac2}
@@ -165,7 +174,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
 .tag::after{content:'';position:absolute;left:50%;bottom:-6px;width:1px;height:6px;background:var(--gold)}
 .tag.on{opacity:1}
 </style>
-<div id="result" role="status"><div id="rFirst"></div><div class="who" id="rWho"></div><ruby id="rName">胡蝶<rt>こちょう</rt></ruby><div class="d" id="rDesc"></div><div class="rk" id="rRank"></div><div class="p" id="rPts"></div><div class="n">クリック または Space で次へ</div></div>
+<div id="result" role="status"><div id="rFirst"></div><div class="who" id="rWho"></div><ruby id="rName">胡蝶<rt>こちょう</rt></ruby><div class="d" id="rDesc"></div><div class="rk" id="rRank"></div><div class="p" id="rPts"></div><button class="share" id="rShare" type="button">𝕏 で共有</button><div class="n">クリック または Space で次へ</div></div>
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(8,5,3,.72);display:none;place-items:center;z-index:40;padding:16px}
@@ -357,7 +366,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
   <div id="overT"></div>
   <div id="overS"></div>
   <div id="overList"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="dark-btn" id="again">もう一度</button><button class="dark-btn alt" id="toTitle">タイトルへ</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="dark-btn" id="again">もう一度</button><button class="dark-btn alt" id="toTitle">タイトルへ</button><button class="share" id="oShare" type="button">𝕏 で結果を共有</button></div>
  </div>
 </div>
 <div class="modal" id="err"><div class="sheet"><h2>表示できません</h2><p id="errMsg">このブラウザでは3D表示（WebGL）が使えないようです。別のブラウザでお試しください。</p></div></div>
@@ -1489,7 +1498,9 @@ const FD = (() => {
 
   const list = [
     // ---- 梅 (common) ----
-    {id:'hinomaru', name:'金地日の丸', r:'ume', rib:'#2a1a10', oya:'#120a08', metal:0.45, paint:(g,w,h) => { leaf(g,w,h); g.fillStyle = 'rgba(255,245,210,.5)'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(rnd()*w, h*0.45+rnd()*h*0.5, 140*S(w)+rnd()*120*S(w), 16*S(w), 0, 0, P2); g.fill(); } sun(g,w/2,h*0.66,112*S(w),'#d9281e','#a5170f'); }},
+    {id:'shirosunago', name:'白地金砂子', r:'ume', gacha:false, how:'はじめから持っている扇', rib:'#a47a44', oya:'#86602f', metal:0.1, paint:(g,w,h) => { fill(g,w,h,'#f7f3ea'); washi(g,w,h,0.05);
+      for(let i=0;i<w*h/420;i++){ const y = Math.pow(rnd(),1.8)*h*0.75, a = 0.35+rnd()*0.5; g.fillStyle = `rgba(${196+rnd()*30|0},${158+rnd()*25|0},${80+rnd()*30|0},${a})`; const s = (1.8+rnd()*3.6)*S(w); g.fillRect(rnd()*w, y, s, s); } }},
+    {id:'hinomaru', name:'金地日の丸', r:'matsu', gacha:false, how:'名人 扇翁に勝つと手に入る褒美の扇', rib:'#2a1a10', oya:'#120a08', metal:0.45, paint:(g,w,h) => { leaf(g,w,h); g.fillStyle = 'rgba(255,245,210,.5)'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(rnd()*w, h*0.45+rnd()*h*0.5, 140*S(w)+rnd()*120*S(w), 16*S(w), 0, 0, P2); g.fill(); } sun(g,w/2,h*0.66,112*S(w),'#d9281e','#a5170f'); }},
     {id:'hakusen', name:'白扇', r:'ume', rib:'#e2d3b0', oya:'#c9b48a', metal:0, paint:(g,w,h) => { fill(g,w,h,'#f6f1e4'); washi(g,w,h,0.06); }},
     {id:'beni', name:'紅無地', r:'ume', rib:'#2a1a10', oya:'#120a08', metal:0.1, paint:(g,w,h) => { radial(g,w,h,[[0,'#d8352a'],[1,'#9c1610']]); washi(g,w,h,0.08); g.strokeStyle = '#e8c160'; g.lineWidth = 10*S(w); g.beginPath(); g.arc(w/2,h,h*0.97,Math.PI,0); g.stroke(); }},
     {id:'ai', name:'藍無地', r:'ume', rib:'#d9c9a6', oya:'#1a1a1a', metal:0.05, paint:(g,w,h) => { radial(g,w,h,[[0,'#2d4a8a'],[1,'#16244c']]); washi(g,w,h,0.1); }},
@@ -1571,7 +1582,7 @@ function fanMesh(kind){
     for(let j=0;j<=RS;j++){ const r = r1 + (R-r1)*j/RS; const x = Math.sin(a)*r, z = Math.cos(a)*r; pos.push(x, yo*(0.4+0.6*r/R), z); uv.push(x/(2*R)+0.5, z/R); } }
   for(let k=0;k<N;k++) for(let j=0;j<RS;j++){ const a = k*(RS+1)+j, b = a+RS+1; idx.push(a,b,a+1, b,b+1,a+1); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const paperMat = new THREE.MeshStandardMaterial({map: kind==='cpu' ? fanTex('cpu') : FD.texture('hinomaru'), side:THREE.DoubleSide, flatShading:true, roughness: kind==='player'?0.42:0.6, metalness: kind==='player'?0.45:0.15, envMapIntensity:0.6});
+  const paperMat = new THREE.MeshStandardMaterial({map: kind==='cpu' ? fanTex('cpu') : FD.texture('shirosunago'), side:THREE.DoubleSide, flatShading:true, roughness: kind==='player'?0.42:0.6, metalness: kind==='player'?0.45:0.15, envMapIntensity:0.6});
   const paper = new THREE.Mesh(geo, paperMat); paper.castShadow = true; paper.receiveShadow = true; inner.add(paper);
   const ribMat = new THREE.MeshStandardMaterial({color: kind==='player'?'#2a1a10':'#d9c9a6', roughness:0.35});
   const oyaMat = new THREE.MeshStandardMaterial({color:'#120a08', roughness:0.18, metalness:0.1});
@@ -1585,7 +1596,7 @@ function fanMesh(kind){
 }
 const fanP = fanMesh('player'), fanC = fanMesh('cpu');
 function applyFanDesign(group, id){
-  const d = FD.byId[id] || FD.byId.hinomaru, u = group.userData;
+  const d = FD.byId[id] || FD.byId.shirosunago, u = group.userData;
   if(u.paperMat.map) u.paperMat.map.dispose();
   u.paperMat.map = FD.texture(d.id); u.paperMat.metalness = d.metal; u.paperMat.roughness = d.metal > 0.3 ? 0.42 : 0.62; u.paperMat.needsUpdate = true;
   u.ribMat.color.set(d.rib); u.oyaMat.color.set(d.oya);
@@ -1807,6 +1818,10 @@ function banner(t, ms=1300){ const b = $('#banner'); b.textContent = t; b.classL
 function setElev(deg){ deg = clamp(Math.round(deg), 0, 34); aim.elev = deg*Math.PI/180; $('#elev').value = deg; $('#elevV').textContent = deg+'°'; const z = zoneOf(deg); $('#zone').innerHTML = `${z[0]}<br><span>${z[1]}</span>`; predDirty = true; if(state==='aim') placeInHand(0, aim.yaw, aim.elev, aim.off); }
 setElev(6);
 $('#elev').addEventListener('input', e => setElev(+e.target.value));
+// the angle bar can be folded away (the value stays visible; wheel and ↑↓ still change it)
+function setAngleMin(on){ $('#angle').classList.toggle('min', on); $('#angTg').setAttribute('aria-expanded', String(!on)); store.set('tosen-angle-min', on); }
+$('#angTg').addEventListener('click', e => { e.stopPropagation(); setAngleMin(!$('#angle').classList.contains('min')); $('#angTg').blur(); });
+setAngleMin(store.get('tosen-angle-min', false));
 function refreshBest(){ const b = store.get('tosen-best-bisen', null); $('#best').textContent = b!=null ? `一人遊びの最高点：${b}点` : ''; }
 refreshBest();
 function renderSound(){
@@ -1882,6 +1897,16 @@ function launchFan(speed, yaw, elev, jitter=true){
   aimLine.visible = false; traj.visible = land.visible = false; $('#hint').style.opacity = 0;
   SFX.whoosh();
 }
+// ---------- 𝕏 で共有 ----------
+const SITE_URL = 'https://gamesakusei-asobi.github.io/tosenkyo/';
+let shareText = '';
+function openShare(text){
+  const u = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE_URL) + '&hashtags=' + encodeURIComponent('投扇興,ブラウザゲーム');
+  window.open(u, '_blank', 'noopener');
+}
+$('#rShare').addEventListener('click', e => { e.stopPropagation(); openShare(shareText); e.currentTarget.blur(); });
+$('#rShare').addEventListener('pointerdown', e => e.stopPropagation());
+$('#oShare').addEventListener('click', () => openShare(shareText));
 function finishThrow(){
   const r = P.judge(st); const who = turn;
   (who==='c' ? scores.c : scores.p).push(r);
@@ -1894,6 +1919,9 @@ function finishThrow(){
   const pe = $('#rPts'); const T = r.total;
   pe.innerHTML = (T>0 ? `+${T}点` : (T<0 ? `${T}点` : '0点')) + (r.penalty ? `<small>（${r.pts}点　コツリ 過料1点）</small>` : (r.key==='tenarai' ? '<small>（無点）</small>' : ''));
   pe.className = 'p' + (T<0?' neg':(T===0?' zero':''));
+  // share only the player's own scoring throws
+  $('#rShare').hidden = who==='c' || r.key==='tenarai';
+  shareText = `投扇興で銘「${r.name}」（${r.kana}）が出ました！ ${T>0?'+':''}${T}点・${RANKS[rankOf(r.key)].label}` + (firsts.includes(r.key) ? '・初達成' : '') + `\n${r.desc}`;
   $('#result').classList.add('on');
   if(r.total >= 30) SFX.hyoshigi(3); else if(r.total >= 10) SFX.hyoshigi(2); else if(r.total < 0) SFX.low(); else if(r.total>0) SFX.hyoshigi(1);
   updateHud();
@@ -1926,11 +1954,18 @@ function gameOver(){
       if(firstWin) a.first = todayStr(); a.n++; ach[key] = a; store.set(ACH_KEY, ach);
     }
     // ガチャのポイント: your own total; a win multiplies it by the opponent's strength
+    let gotFan = false;
+    if(P1 > C && diff===2 && !fanState.owned.hinomaru){ fanState.owned.hinomaru = 1; gotFan = true; }
     const mul = P1 > C ? CPUS[diff].mul : 1, earn = Math.round(Math.max(0, P1) * mul);
     points += earn; saveFans(); refreshPts();
-    $('#overS').innerHTML = `あなた ${P1}点 ― ${CPUS[diff].full} ${C}点<br>扇ガチャのポイント +${earn}` + (mul > 1 ? `（勝利 ×${mul}）` : '') + `　所持 ${points}pt` + (firstWin ? `<br>実績「${WINS[diff].name}」を初達成！` : '');
+    $('#overS').innerHTML = `あなた ${P1}点 ― ${CPUS[diff].full} ${C}点<br>扇ガチャのポイント +${earn}` + (mul > 1 ? `（勝利 ×${mul}）` : '') + `　所持 ${points}pt` + (firstWin ? `<br>実績「${WINS[diff].name}」を初達成！` : '') + (gotFan ? '<br>褒美の扇「金地日の丸」を手に入れました（扇ガチャの「扇の蔵」で使えます）' : '');
   }
   $('#overList').innerHTML = (mode==='cpu' ? interleave() : scores.p.map(r=>({...r,who:'p'}))).map(r => `<span>${r.who==='c'?'CPU ':''}${r.name}${r.penalty?'・コツリ':''} ${r.total>0?'+':''}${r.total}</span>`).join('');
+  { const pl = scores.p.filter(r => r.total > 0).sort((a,b) => b.total - a.total)[0];
+    const top = pl ? `\n最高の銘は「${pl.name}」${pl.total}点` : '';
+    if(mode==='solo') shareText = `投扇興 ひとり遊び ${scores.p.length}投で合計${P1}点！` + top;
+    else { const C = sum(scores.c); shareText = `投扇興で${CPUS[diff].full}と対戦して${P1>C?'勝ちました':(P1<C?'負けました':'引き分けました')}！ ${P1}対${C}` + top; }
+    $('#oShare').hidden = mode==='practice'; }
   $('#over').classList.add('on'); SFX.hyoshigi(2);
 }
 
@@ -2069,7 +2104,7 @@ const RANKS = {matsu:{k:'松', label:'松（難）'}, take:{k:'竹', label:'竹�
 const WINS = [
   {key:'win0', name:'小雀に勝つ', kana:'こすずめ', rank:'ume', desc:'CPU対戦で見習い 小雀に勝つ'},
   {key:'win1', name:'鶴之丞に勝つ', kana:'つるのじょう', rank:'take', desc:'CPU対戦で師範 鶴之丞に勝つ'},
-  {key:'win2', name:'扇翁に勝つ', kana:'せんおう', rank:'matsu', desc:'CPU対戦で名人 扇翁に勝つ'},
+  {key:'win2', name:'扇翁に勝つ', kana:'せんおう', rank:'matsu', desc:'CPU対戦で名人 扇翁に勝つ（褒美に「金地日の丸」の扇）'},
 ];
 function rankOf(key){ const w = WINS.find(x => x.key===key); if(w) return w.rank; const p = (FREQ[key]||0)/FREQ_N; return p >= 0.01 ? 'ume' : (p >= 0.0003 ? 'take' : 'matsu'); }
 const rankBadge = key => { const r = rankOf(key); return `<span class="rank ${r}" title="${RANKS[r].label}">${RANKS[r].k}</span>`; };
@@ -2117,7 +2152,14 @@ function renderAch(){
 
 // ---------- 扇ガチャ ----------
 const FAN_KEY = 'tosen-fans-v1', PT_KEY = 'tosen-pt-v1';
-let fanState = Object.assign({owned:{hinomaru:1}, eq:'hinomaru'}, store.get(FAN_KEY, {}));
+let fanState = Object.assign({owned:{shirosunago:1}, eq:'shirosunago'}, store.get(FAN_KEY, {}));
+// v2: the starting fan is 白地金砂子; 金地日の丸 became the reward for beating 扇翁 (kept only by those who already have)
+if(!fanState.v){
+  fanState.owned.shirosunago = fanState.owned.shirosunago || 1;
+  if(!(ach.win2 && ach.win2.n)){ delete fanState.owned.hinomaru; if(fanState.eq==='hinomaru') fanState.eq = 'shirosunago'; }
+  fanState.v = 2; store.set(FAN_KEY, fanState);
+}
+if(!FD.byId[fanState.eq] || !fanState.owned[fanState.eq]) fanState.eq = 'shirosunago';
 let points = store.get(PT_KEY, 0);
 const RATE = {ume:0.70, take:0.25, matsu:0.05}, REFUND = {ume:10, take:30, matsu:100};
 const saveFans = () => { store.set(FAN_KEY, fanState); store.set(PT_KEY, points); };
@@ -2128,7 +2170,7 @@ function pull(n){
   for(let i=0;i<n;i++){
     let r = drawRank();
     if(n===10 && i===9 && res.every(x => x.r==='ume')) r = Math.random() < RATE.matsu/(RATE.matsu+RATE.take) ? 'matsu' : 'take';   // 十連は竹以上を一本保証
-    const pool = FD.list.filter(d => d.r===r), d = pool[Math.floor(Math.random()*pool.length)];
+    const pool = FD.list.filter(d => d.r===r && d.gacha!==false), d = pool[Math.floor(Math.random()*pool.length)];
     const isNew = !fanState.owned[d.id];
     fanState.owned[d.id] = (fanState.owned[d.id]||0) + 1;
     const refund = isNew ? 0 : REFUND[r]; points += refund;
@@ -2144,7 +2186,7 @@ function renderShop(){
   if(shopTab==='gacha'){
     $('#shopBody').innerHTML = `<div class="wallet"><b>${points}</b><span>ポイント（一人遊び・CPU対戦の合計点が貯まります。CPUに勝つと 小雀×2・鶴之丞×5・扇翁×10）</span></div>
       <div class="gbtns"><button class="gbtn" id="g1" ${points<100?'disabled':''}>一回引く<small>100ポイント</small></button><button class="gbtn ten" id="g10" ${points<1000?'disabled':''}>十連で引く<small>1000ポイント・竹以上を一本保証</small></button></div>
-      <div class="rates">出る確率：${rankFan('matsu')} 松 5%　${rankFan('take')} 竹 25%　${rankFan('ume')} 梅 70%（全${FD.list.length}種・所持 ${owned}種）。持っている扇が出たら、梅10・竹30・松100ポイントが戻ります。</div>
+      <div class="rates">出る確率：${rankFan('matsu')} 松 5%　${rankFan('take')} 竹 25%　${rankFan('ume')} 梅 70%（ガチャの扇 全${FD.list.filter(d=>d.gacha!==false).length}種・所持 ${owned}種）。持っている扇が出たら、梅10・竹30・松100ポイントが戻ります。</div>
       <div id="gResult">${lastPull ? lastPull.map((x,i) => { const d = FD.byId[x.id]; return `<div class="fcard r-${x.r}" style="animation-delay:${i*0.12}s">${rankFan(x.r)}${x.isNew?'<span class="new">NEW</span>':''}<img src="${FD.thumb(x.id)}" alt=""><div class="fn">${d.name}</div><div class="fs">${x.isNew ? '初入手' : `重複 +${x.refund}pt`}</div></div>`; }).join('') : ''}</div>`;
     const go = n => { audio(); const r = pull(n); if(!r) return; lastPull = r; renderShop(); refreshPts();
       const best = r.some(x => x.r==='matsu') ? 3 : (r.some(x => x.r==='take') ? 2 : 1); SFX.hyoshigi(best); if(best===3) setTimeout(() => SFX.bell(), 300); };
@@ -2153,7 +2195,7 @@ function renderShop(){
     const eq = FD.byId[fanState.eq];
     $('#shopBody').innerHTML = `<div id="kuraHead"><img src="${FD.thumb(eq.id)}" alt=""><div><div class="rates">使用中の扇</div><div class="nm">${eq.name}</div><div class="rates">所持 ${owned} / ${FD.list.length}種　${['matsu','take','ume'].map(r => `${rankFan(r)} ${FD.list.filter(d=>d.r===r && fanState.owned[d.id]).length}/${FD.list.filter(d=>d.r===r).length}`).join('　')}</div><div class="rates">扇の見た目だけが変わります。飛び方は同じです。</div></div></div>
       <div id="kura">${FD.list.map(d => { const has = fanState.owned[d.id];
-        return `<div class="fcard r-${d.r} ${has?'':'lock'} ${fanState.eq===d.id?'eq':''}" data-id="${d.id}" ${has?'role="button" tabindex="0"':''}>${rankFan(d.r)}<img src="${FD.thumb(d.id)}" alt=""><div class="fn">${has ? d.name : '？？？'}</div><div class="use">${fanState.eq===d.id ? '使用中' : (has ? `所持 ${has}・使う` : '')}</div></div>`; }).join('')}</div>`;
+        return `<div class="fcard r-${d.r} ${has?'':'lock'} ${fanState.eq===d.id?'eq':''}" data-id="${d.id}" ${has?'role="button" tabindex="0"':''}>${rankFan(d.r)}<img src="${FD.thumb(d.id)}" alt=""><div class="fn">${has ? d.name : '？？？'}</div><div class="use">${fanState.eq===d.id ? '使用中' : (has ? `所持 ${has}・使う` : (d.how || ''))}</div></div>`; }).join('')}</div>`;
     document.querySelectorAll('#kura .fcard:not(.lock)').forEach(c => { const pick = () => { fanState.eq = c.dataset.id; saveFans(); applyFanDesign(fanP, fanState.eq); renderShop(); }; c.onclick = pick; c.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } }; });
   }
 }
