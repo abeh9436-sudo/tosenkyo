@@ -2,8 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>投扇興 ブラウザゲーム｜物理エンジンで扇を投げて蝶を落とす</title>
 <meta name="description" content="扇を投げて枕の上の蝶を落とす江戸の雅な遊び「投扇興（とうせんきょう）」を、3Dの和室と物理エンジンで遊べる無料のブラウザゲーム。美扇流の銘定表（全54銘）で判定、一人遊び・稽古・CPU対戦、実績と扇ガチャ付き。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="投扇興 ブラウザゲーム｜物理エンジンで扇を投げて蝶を落とす">
@@ -15,6 +13,9 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投扇興 ブラウザゲーム｜物理エンジンで扇を投げて蝶を落とす</title>
+<meta name="claude:search" content="投扇興（とうせんきょう）を3Dの和室で遊べるブラウザゲーム。マウスや指で扇を前へ押し出して投げ、枕の上の蝶を物理演算で落として、美扇流の銘定表（全54銘とコツリ）で判定した点数を競う。投げ角によって狙える銘が変わる。一人遊び、予測線つきの稽古、CPU対戦の三つのモード。夕暮れの庭に面した畳の座敷、金地の扇、赤い毛氈。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -142,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
   <button class="ib tg" id="tgSlow" aria-pressed="false">スロー</button>
   <div id="readout" class="plate"></div>
  </div>
- <div id="angle" class="plate"><small>投げ角</small><input id="elev" type="range" min="0" max="34" step="1" value="5" aria-label="投げ角"><b id="elevV">5°</b><div id="zone"></div><small>ホイール/↑↓</small></div>
+ <div id="angle" class="plate"><small>投げ角</small><input id="elev" type="range" min="0" max="34" step="1" value="6" aria-label="投げ角"><b id="elevV">6°</b><div id="zone"></div><small>ホイール/↑↓</small></div>
  <div id="power"><div class="t"><span>弱</span><span id="pwV">勢い —</span><span>強</span></div><div class="g"><i></i><s id="lastMk" hidden></s></div></div>
  <div id="hint">画面を押さえ、前（上）へすっと押し出しながら離すと投げる｜押し出す向きで狙う</div>
  <div id="banner"></div>
@@ -215,7 +216,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
 .dtag{position:fixed;z-index:22;transform:translate(-50%,-100%);font:700 13px var(--mincho);color:#fff;background:rgba(31,24,19,.86);padding:3px 10px;border:1px solid var(--gold);pointer-events:none;white-space:nowrap}
 .dtag::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:var(--gold2)}
 .dtag::before{content:'';position:absolute;left:50%;top:calc(100% + 14px);width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--gold2)}
-@media(max-width:700px){#dogu{top:auto;height:58vh;width:100vw;border-left:0;border-top:6px solid var(--shu)}}
+#dogu header,#dtabs{flex:none}
+#dbody{flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){#dogu{top:auto;height:56vh;height:56dvh;width:100vw;border-left:0;border-top:6px solid var(--shu);box-shadow:0 -12px 30px rgba(0,0,0,.3)}#dogu header{padding:10px 14px 4px}#dogu h2{font-size:22px}#dtabs{padding:0 8px;justify-content:space-between}#dtabs button{flex:1 0 auto;padding:8px 10px}#dbody{padding:12px 16px calc(20px + env(safe-area-inset-bottom))}}
 </style>
 <aside id="dogu" aria-label="道具と由来">
  <header><h2>道具と由来</h2><button class="x" id="closeDogu" aria-label="閉じる">×</button></header>
@@ -337,11 +340,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
    <li>目盛りの白い線は前回の勢いです。前回より少し速く・遅くと調整しましょう。</li>
    <li>投げ角は右の目盛り・マウスホイール・↑↓キーで変えられます。</li>
   </ol>
+  <h3>投げ方</h3>
+  <p>扇は要（かなめ）を手に持ち、紙を前に向けて構えます。要を下へ押し出すように離すと、扇はくるりと返って要を先にし、風に乗るようにまっすぐ進みます。</p>
   <h3>投げ角の目安</h3>
-  <p><b>低く速く（0〜4°）</b>：蝶に当たる勢いの幅がいちばん広く、安定して点が取れます。</p>
-  <p><b>やや上げる（5〜12°）</b>：幅は少し狭くなりますが、扇が枕に乗る・もたれるなど高い銘の形になりやすく、平均点が最も高くなります。</p>
-  <p><b>山なり（13°以上）</b>：当たる勢いの幅が狭く、難しくなります。</p>
-  <p>扇は要（かなめ）を先にして飛び、紙が空気を受けて揺れながら落ちます。投げには僅かな手ぶれが入ります。</p>
+  <p><b>まっすぐ（0〜12°）</b>：本来の投げ方です。扇がすっと進んで少しずつ下り、蝶に当たります。</p>
+  <p><b>やや上向き（13〜24°）</b>：少し浮いてから下ります。勢いは控えめで届きます。</p>
+  <p><b>上向き（25°以上）</b>：浮いた分だけ加減が難しくなります。</p>
+  <p>返った扇は重い要を先にして、紙が後ろでなびくように飛びます。投げには僅かな手ぶれが入ります。</p>
   <h3>銘定表（美扇流・改訂第参版）</h3>
   <table class="mei" id="meiTable"></table>
   <p class="note">投扇興 美扇流の銘定表（平成二十六年晩夏 改訂第参版）に基づいています。判定にあたっての本作の解釈：複数の銘に当てはまるときは点の高い方を採ります。「一直線」は上から見て三つの並びの角度が155°以上。「錘のみ枕の上面に残る」は、蝶が傾き、錘だけが枕の上面に触れて蝶の部分が外へはみ出した状態です（蝶は外れない作りとしています）。コツリは扇が最初に枕へ当たったのが要または中骨の側だった場合で、銘の点から1点を引きます。鈴ひもは鈴を吊る短い棒として近似しています。流派や会によって銘・点・距離の決まりは異なります。</p>
@@ -377,6 +382,7 @@ function makePhysics(CANNON){
   const G = 98;               // 9.8 m/s^2 in dm
   const RHO = 0.0012;         // air density in dm-units
   const TARGET_Z = -10;       // 枕 position (1m)
+  const HAND_Z = 1.6;         // 投げ手の位置（座布団の前端にかかる）
   const MAKURA = {hx:0.6, hy:1.15, hz:0.6, mass:0.42};
   const FAN = {r0:0.25, r1:0.9, R:2.5, half:75*Math.PI/180, segs:8, ribs:9, mass:0.025, comZ:0.75};
   const CHO = {mass:0.010};
@@ -453,10 +459,12 @@ function makePhysics(CANNON){
 
     const st = {world, floor, makura, cho, fan, bells, segInfo, mats:{mWood,mFelt,mPaper},
       touched:{makura:false, cho:false}, kotsuri:false, kotsuriChecked:false,
-      time:0, flying:false, aeroScale:1, cnSlope:4.2, cnMax:1.15, cf:0.04, onHit:null};
+      time:0, flying:false, aeroScale:1, cnSlope:4.2, cnMax:1.15, cf:0.04, flipW:14, onHit:null,
+      glideK:8, glideC:0.5, glideTrim:0.15, glide:0, free:false};
     world.addEventListener('beginContact', e=>{
       const pair = [e.bodyA,e.bodyB];
       if(pair.includes(fan)){
+        st.free = true;   // once the fan touches anything it moves on its own physics only
         const other = pair[0]===fan?pair[1]:pair[0];
         if(other===makura){ if(!st.touched.makura && st.onHit) st.onHit('makura'); st.touched.makura = true; }
         if(other===cho){ if(!st.touched.cho && st.onHit) st.onHit('cho'); st.touched.cho = true; }
@@ -488,22 +496,31 @@ function makePhysics(CANNON){
     placeBells(st);
     st.fan.type = CANNON.Body.KINEMATIC; st.fan.updateMassProperties();
     placeBody(st.fan, 0, 4.5, 0);
-    st.touched = {makura:false, cho:false}; st.kotsuri = false; st.kotsuriChecked = false; st.time = 0; st.flying = false;
+    st.touched = {makura:false, cho:false}; st.free = false; st.glide = 0; st.kotsuri = false; st.kotsuriChecked = false; st.time = 0; st.flying = false;
   }
 
   // speed dm/s, yaw rad (+ = left), elev rad
-  function launch(st, {speed, yaw=0, elev=0.18, roll=0, x0=0, y0=4.5, spin=0, wobble=0}){
+  // 投げ方: the fan is held by the 要 with the paper pointing forward and up (HOLD_PITCH); the push of the wrist
+  // turns it over (pitch spin FLIP_W) so that it ends up flying 要-first — the heavy 要 and the paper's drag keep it there.
+  const HOLD_PITCH = Math.PI + 0.55;
+  function holdQuat(yaw, pitch = HOLD_PITCH){
+    const qy = new CANNON.Quaternion(); qy.setFromAxisAngle(new CANNON.Vec3(0,1,0), yaw);
+    const qx = new CANNON.Quaternion(); qx.setFromAxisAngle(new CANNON.Vec3(1,0,0), pitch);
+    return qy.mult(qx);
+  }
+  // speed dm/s, yaw rad (+ = left), elev rad
+  function launch(st, {speed, yaw=0, elev=0.18, roll=0, x0=0, y0=4.5, z0=HAND_Z, spin=0, wobble=0, flip=true, flipW=st.flipW}){
     const fan = st.fan;
     fan.type = CANNON.Body.DYNAMIC; fan.mass = FAN.mass; fan.updateMassProperties();
-    const qy = new CANNON.Quaternion(); qy.setFromAxisAngle(new CANNON.Vec3(0,1,0), yaw);
-    const qx = new CANNON.Quaternion(); qx.setFromAxisAngle(new CANNON.Vec3(1,0,0), elev*0.7+0.06);
     const qz = new CANNON.Quaternion(); qz.setFromAxisAngle(new CANNON.Vec3(0,0,1), roll);
-    const qq = qy.mult(qx).mult(qz);
-    placeBody(fan, x0, y0, 0, qq);
+    const qq = (flip ? holdQuat(yaw) : holdQuat(yaw, elev*0.7+0.06)).mult(qz);
+    placeBody(fan, x0, y0, z0, qq);
     const dir = new CANNON.Vec3(-Math.sin(yaw)*Math.cos(elev), Math.sin(elev), -Math.cos(yaw)*Math.cos(elev));
     fan.velocity.set(dir.x*speed, dir.y*speed, dir.z*speed);
     const rollAxis = qq.vmult(new CANNON.Vec3(0,0,1));
-    fan.angularVelocity.set(rollAxis.x*spin, rollAxis.y*spin + wobble, rollAxis.z*spin);
+    const side = new CANNON.Vec3(Math.cos(yaw), 0, -Math.sin(yaw));          // the fan's left–right axis
+    const fw = flip ? flipW : 0;
+    fan.angularVelocity.set(rollAxis.x*spin + side.x*fw, rollAxis.y*spin + wobble, rollAxis.z*spin + side.z*fw);
     st.flying = true; st.time = 0;
   }
 
@@ -525,10 +542,32 @@ function makePhysics(CANNON){
     }
   }
 
+  // 風に乗る: once the push has turned the fan over (要 leading), the heavy 要 in front and the paper behind keep it
+  // flying straight, nose very slightly up. The flat-plate model alone leaves this pitch motion under-damped (the fan
+  // see-saws and balloons upward), so a weathervane torque with damping aligns the 要 with the flight path.
+  const gL = new CANNON.Vec3(), gD = new CANNON.Vec3(), gT = new CANNON.Vec3();
+  function glide(st, h){
+    const fan = st.fan; if(st.free || fan.type!==CANNON.Body.DYNAMIC) return;
+    const v = fan.velocity, sp = v.length(); if(sp < 3) return;
+    fan.quaternion.vmult(new CANNON.Vec3(0,0,-1), gL);                       // COM → 要
+    // desired 要 direction: along the flight path, tipped up by the trim angle
+    const hz = Math.hypot(v.x, v.z) || 1e-6, pitch = Math.atan2(v.y, hz) + st.glideTrim;
+    gD.set(v.x/hz*Math.cos(pitch), Math.sin(pitch), v.z/hz*Math.cos(pitch));
+    if(st.glide === 0){ if(gL.dot(gD) > 0.35) st.glide = 1e-6; else return; }  // still turning over
+    st.glide = Math.min(1, st.glide + h/0.08);
+    gL.cross(gD, gT);                                                         // rotates 要 toward the path
+    const w = fan.angularVelocity, ax = fan.quaternion.vmult(new CANNON.Vec3(0,0,1));
+    const wr = ax.scale(w.dot(ax));                                            // keep the spin about the fan's own axis
+    const g = st.glide;
+    fan.torque.x += g*(st.glideK*gT.x - st.glideC*(w.x - wr.x));
+    fan.torque.y += g*(st.glideK*gT.y - st.glideC*(w.y - wr.y));
+    fan.torque.z += g*(st.glideK*gT.z - st.glideC*(w.z - wr.z));
+  }
+
   function step(st, dt, sub=4){
     const h = dt/sub;
     for(let i=0;i<sub;i++){
-      if(st.flying) aero(st);
+      if(st.flying){ aero(st); glide(st, h); }
       try{ st.world.step(h); }
       catch(err){
         // cannon's box–box clipping can fail on perfectly aligned faces: nudge bodies imperceptibly and go on
@@ -821,8 +860,8 @@ function makePhysics(CANNON){
     return {...mei, total, penalty, facts:f, matches: f.makuraDown && !f.choUpright ? ['nowaki'] : candidates(f).map(m=>m.key)};
   }
 
-  return {create, reset, launch, step, judge, analyse, candidates, placeBells, contacts, touching, restsOn, fanLocal, energy,
-    MEI, MEI_LIST, KOTSURI, BELL, TARGET_Z, MAKURA, FAN, G};
+  return {create, reset, launch, holdQuat, HOLD_PITCH, step, judge, analyse, candidates, placeBells, contacts, touching, restsOn, fanLocal, energy,
+    MEI, MEI_LIST, KOTSURI, BELL, TARGET_Z, HAND_Z, MAKURA, FAN, G};
 }
 
 
@@ -1563,7 +1602,7 @@ land.rotation.x = -Math.PI/2; scene.add(land); land.visible = false;
 // aim line on felt
 const aimGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0.05,0), new THREE.Vector3(0,0.05,-12)]);
 const aimLine = new THREE.Line(aimGeo, new THREE.LineDashedMaterial({color:'#f3ead8', dashSize:0.5, gapSize:0.4, transparent:true, opacity:0.45}));
-aimLine.computeLineDistances(); scene.add(aimLine); aimLine.visible = false;
+aimLine.position.z = P.HAND_Z; aimLine.computeLineDistances(); scene.add(aimLine); aimLine.visible = false;
 
 function sync(){
   for(const [b,g] of [[st.makura,makuraG],[st.cho,choG],[st.fan,fanG]]){ g.position.copy(b.position); g.quaternion.copy(b.quaternion); }
@@ -1703,8 +1742,8 @@ function kickBells(){}
 setInterval(()=>{ if(state!=='title' && Math.random()<0.5) SFX.shishi(); }, 26000);
 
 // ---------- CPU: throws chosen offline from the same physics (expected score incl. hand shake) ----------
-const CPUS = [{name:'小雀', full:'見習い 小雀', style:'低く速く当てにくる', sv:2.6, sy:0.045, mul:2},{name:'鶴之丞', full:'師範 鶴之丞', style:'少し角度をつけて狙う', sv:1.2, sy:0.02, mul:5},{name:'扇翁', full:'名人 扇翁', style:'寸分違わず狙い澄ます', sv:0.45, sy:0.008, mul:10}];
-const CAL = {done:true, best:[{e:0,v:44},{e:0.1047,v:36},{e:0.1047,v:36}]};
+const CPUS = [{name:'小雀', full:'見習い 小雀', style:'勢いにむらがある', sv:2.6, sy:0.045, mul:2},{name:'鶴之丞', full:'師範 鶴之丞', style:'まっすぐ手堅く', sv:1.2, sy:0.02, mul:5},{name:'扇翁', full:'名人 扇翁', style:'寸分違わず狙い澄ます', sv:0.45, sy:0.008, mul:10}];
+const CAL = {done:true, best:[{e:0.0873,v:38},{e:0.0873,v:37},{e:0.0873,v:37}]};
 // ---------- game state ----------
 let state = 'title', mode = 'solo', diff = 1, turn = 'p';
 let scores = {p:[], c:[]};
@@ -1719,12 +1758,12 @@ const camWant = camPos.clone(), lookWant = camLook.clone();
 camera.position.copy(camPos); camera.lookAt(camLook);
 
 // push-forward throw: forward hand speed (screen heights per second) → initial speed (dm/s)
-const flickSpeed = u => clamp(12 + 12*u, 12, 60);
-const speedPct = v => clamp((v-12)/48, 0, 1)*100;
+const flickSpeed = u => clamp(14 + 14*u, 14, 64);
+const speedPct = v => clamp((v-14)/50, 0, 1)*100;
 function handPose(back, yaw, elev, off={x:0,z:0}){
-  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), yaw).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), elev*0.7+0.06));
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), yaw).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), P.HOLD_PITCH + clamp(-off.z*0.12, -0.2, 0.35)));
   const b = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(back*1.4);
-  return {pos: new THREE.Vector3(off.x + b.x, 4.5 - back*0.3, off.z + b.z), q};
+  return {pos: new THREE.Vector3(off.x + b.x, 4.5 - back*0.3, P.HAND_Z + off.z + b.z), q};
 }
 function placeInHand(back, yaw, elev, off){
   const {pos, q} = handPose(back, yaw, elev, off);
@@ -1739,7 +1778,7 @@ function pointerVel(now){
   const a = s[Math.max(0,i-1)], b = s[s.length-1]; const dt = Math.max(16, b.t - a.t);
   return {vx:(b.x-a.x)/dt*1000, vy:(b.y-a.y)/dt*1000};
 }
-function zoneOf(deg){ return deg <= 4 ? ['低く速く','当てやすい'] : deg <= 12 ? ['やや上げる','点が伸びやすい'] : ['山なり','当たる幅が狭い']; }
+function zoneOf(deg){ return deg <= 12 ? ['まっすぐ','おすすめ'] : deg <= 24 ? ['やや上向き','少し浮く'] : ['上向き','加減が難しい']; }
 
 // ---------- UI ----------
 {
@@ -1766,7 +1805,7 @@ function updateHud(){
 function interleave(){ const o = []; for(let i=0;i<Math.max(scores.p.length,scores.c.length);i++){ if(scores.p[i]) o.push({...scores.p[i],who:'p'}); if(scores.c[i]) o.push({...scores.c[i],who:'c'}); } return o; }
 function banner(t, ms=1300){ const b = $('#banner'); b.textContent = t; b.classList.add('on'); clearTimeout(banner.t); banner.t = setTimeout(()=>b.classList.remove('on'), ms); }
 function setElev(deg){ deg = clamp(Math.round(deg), 0, 34); aim.elev = deg*Math.PI/180; $('#elev').value = deg; $('#elevV').textContent = deg+'°'; const z = zoneOf(deg); $('#zone').innerHTML = `${z[0]}<br><span>${z[1]}</span>`; predDirty = true; if(state==='aim') placeInHand(0, aim.yaw, aim.elev, aim.off); }
-setElev(5);
+setElev(6);
 $('#elev').addEventListener('input', e => setElev(+e.target.value));
 function refreshBest(){ const b = store.get('tosen-best-bisen', null); $('#best').textContent = b!=null ? `一人遊びの最高点：${b}点` : ''; }
 refreshBest();
@@ -2023,7 +2062,7 @@ function updateTags(){
 }
 
 
-const FREQ_N = 6000, FREQ = {"fujibakama": 168, "kotsuri": 610, "tenarai": 3903, "hanachirusato": 423, "suzumushi": 58, "eawase": 116, "yugiri": 552, "sawarabi": 250, "sekiya": 95, "kiritsubo": 27, "yomogiu": 156, "azumaya": 2, "miyuki": 19, "hananoen": 13, "utsusemi": 2, "hahakigi": 5, "kashiwagi": 28, "yadorigi": 13, "umegae": 17, "wakamurasaki": 6, "miotsukushi": 40, "niounomiya": 12, "takekawa": 12, "ukifune": 8, "otome": 9, "yumenoukihashi": 1, "hatsune": 3, "kobai": 14, "shiigamoto": 7, "yugao": 7, "matsukaze": 8, "suma": 3, "momijinoga": 6, "yokobue": 3, "sakaki": 2, "suetsumuhana": 1, "tamakazura": 3, "asagao": 2, "hashihime": 1, "fujinouraba": 3, "minori": 1, "agemaki": 1};
+const FREQ_N = 6000, FREQ = {"tenarai": 4240, "kotsuri": 2062, "sawarabi": 194, "fujibakama": 443, "kashiwagi": 16, "yugiri": 300, "yomogiu": 139, "kiritsubo": 63, "yadorigi": 15, "sekiya": 60, "minori": 4, "utsusemi": 4, "yugao": 24, "miotsukushi": 128, "hananoen": 54, "otome": 22, "eawase": 48, "hanachirusato": 117, "matsukaze": 11, "ukifune": 39, "hahakigi": 6, "suzumushi": 19, "takekawa": 5, "umegae": 4, "momijinoga": 1, "wakamurasaki": 4, "shiigamoto": 13, "agemaki": 1, "niounomiya": 3, "kobai": 3, "fujinouraba": 2, "miyuki": 2, "tamakazura": 2, "asagao": 2, "hatsune": 2, "hashihime": 2, "tokonatsu": 3, "yumenoukihashi": 2, "azumaya": 1, "suma": 1, "yokobue": 1};
 
 // 難易度: measured share of plausible throws that end in this 銘 (FREQ_N simulated throws)
 const RANKS = {matsu:{k:'松', label:'松（難）'}, take:{k:'竹', label:'竹（中）'}, ume:{k:'梅', label:'梅（易）'}};
@@ -2032,7 +2071,7 @@ const WINS = [
   {key:'win1', name:'鶴之丞に勝つ', kana:'つるのじょう', rank:'take', desc:'CPU対戦で師範 鶴之丞に勝つ'},
   {key:'win2', name:'扇翁に勝つ', kana:'せんおう', rank:'matsu', desc:'CPU対戦で名人 扇翁に勝つ'},
 ];
-function rankOf(key){ const w = WINS.find(x => x.key===key); if(w) return w.rank; const p = (FREQ[key]||0)/FREQ_N; return p >= 0.01 ? 'ume' : (p >= 0.0005 ? 'take' : 'matsu'); }
+function rankOf(key){ const w = WINS.find(x => x.key===key); if(w) return w.rank; const p = (FREQ[key]||0)/FREQ_N; return p >= 0.01 ? 'ume' : (p >= 0.0003 ? 'take' : 'matsu'); }
 const rankBadge = key => { const r = rankOf(key); return `<span class="rank ${r}" title="${RANKS[r].label}">${RANKS[r].k}</span>`; };
 const freqText = key => { const c = FREQ[key]||0; const p = c/FREQ_N*100; return c ? `出やすさ 約${p < 0.1 ? p.toFixed(2) : p.toFixed(1)}%` : `試算${FREQ_N}投で未出現`; };
 // 実績: which 銘 the player has made (kept in this browser only)
@@ -2212,6 +2251,7 @@ function openDogu(){
 }
 function closeDogu(){
   $('#dogu').classList.remove('on'); dtags.forEach(t => t.el.remove()); dtags.length = 0;
+  if(camera.view){ camera.clearViewOffset(); camera.aspect = innerWidth/innerHeight; camera.fov = camera.aspect < 0.9 ? 62 : 42; camera.updateProjectionMatrix(); }
   state = 'title'; $('#title').hidden = false; fanP.visible = false; P.reset(st);
 }
 $('#openDogu').onclick = openDogu; $('#closeDogu').onclick = closeDogu;
@@ -2219,9 +2259,21 @@ function updateDogu(){
   const d = DOGU.find(x => x.id===doguTab);
   if(d.id==='ogi'){ camWant.copy(fanShow.cam); lookWant.copy(fanShow.look); }
   else { camWant.set(...d.cam); lookWant.set(...d.look); }
-  // on a narrow screen the panel covers the lower part: aim a bit lower so the subject sits above it
-  if(innerWidth <= 700){ lookWant.y -= 0.8; }
-  else { const sh = (Math.min(420, innerWidth)/innerWidth) * 0.9; _v.subVectors(lookWant, camWant).cross(new THREE.Vector3(0,1,0)).normalize(); lookWant.addScaledVector(_v, sh*camWant.distanceTo(lookWant)*0.35); }
+  // on a narrow screen the panel covers the lower part: frame the subject inside the strip above the panel
+  if(innerWidth <= 700){
+    const top = Math.max(120, $('#dogu').getBoundingClientRect().top), a = innerWidth/top;
+    let fov = clamp(2*Math.atan(Math.tan(21*Math.PI/180)*1.7/a)*180/Math.PI, 40, 78);
+    if(dtags.length){ // aim at the labelled parts and zoom so they all fit the strip with room for the labels
+      const pts = dtags.map(t => t.get(doguG)), c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+      lookWant.copy(c); const fwd = c.clone().sub(camWant).normalize(), right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0,1,0)).normalize(), up = new THREE.Vector3().crossVectors(right, fwd);
+      let mx = 0, my = 0; for(const p of pts){ const d = p.clone().sub(camWant), z = d.dot(fwd); mx = Math.max(mx, Math.abs(d.dot(right))/z); my = Math.max(my, Math.abs(d.dot(up))/z); }
+      const need = Math.max(my*1.9 + 0.12, mx*1.6/a + 0.04);
+      fov = Math.round(clamp(2*Math.atan(need)*180/Math.PI, 28, fov));
+    }
+    if(!camera.view || camera.view.fullHeight !== top || camera.fov !== fov){ camera.aspect = a; camera.fov = fov; camera.setViewOffset(innerWidth, top, 0, 0, innerWidth, innerHeight); }
+  }
+  else { if(camera.view){ camera.clearViewOffset(); camera.aspect = innerWidth/innerHeight; camera.fov = 42; camera.updateProjectionMatrix(); }
+    const sh = (Math.min(420, innerWidth)/innerWidth) * 0.9; _v.subVectors(lookWant, camWant).cross(new THREE.Vector3(0,1,0)).normalize(); lookWant.addScaledVector(_v, sh*camWant.distanceTo(lookWant)*0.35); }
   for(const t of dtags){
     _v.copy(t.get(doguG)).project(camera);
     if(_v.z > 1){ t.el.style.display = 'none'; continue; }
@@ -2283,7 +2335,6 @@ setLoad(90,'灯りを入れています…');
 P.reset(st); placeInHand(0, 0, aim.elev); sync();
 renderer.compile(scene, camera);
 requestAnimationFrame(t => { last = t; frame(t); setLoad(100); setTimeout(() => { $('#loading').remove(); $('#title').hidden = false; fanP.visible = false; }, 200); });
-
 }
 </script>
 </body>
